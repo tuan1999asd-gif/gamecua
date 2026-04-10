@@ -1,0 +1,83 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: leaderboard
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required, 1-30 chars) - Player name
+//   - score: number (required, positive) - Game score
+//   - timestamp: number (required) - When recorded
+//   - difficulty: string (optional) - Game difficulty
+//   - uid: string (optional) - User ID or 'anonymous'
+//
+// Collection: presence
+// Document ID: auto-generated or player-id
+// Fields:
+//   - name: string (required) - Player name
+//   - y: number (required) - Bird Y position
+//   - timestamp: number (required) - Last update time
+//   - difficulty: string (required) - Player's current difficulty
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['name', 'score', 'timestamp']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 30 &&
+             data.score is number && data.score >= 0 &&
+             data.timestamp is number;
+    }
+
+    function isValidPresence(data) {
+      return data.keys().hasAll(['name', 'y', 'timestamp', 'difficulty']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 30 &&
+             data.y is number &&
+             data.timestamp is number &&
+             data.difficulty is string;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /leaderboard/{entryId} {
+      // Anyone can read the leaderboard
+      allow read: if true;
+      
+      // Allow anyone to submit scores for now (including guests)
+      // but validate the data shape strictly.
+      allow create: if isValidLeaderboardEntry(request.resource.data);
+      
+      // Scores are immutable once submitted
+      allow update, delete: if false;
+    }
+
+    match /presence/{playerId} {
+      // Anyone can see who is online
+      allow read: if true;
+      
+      // Anyone can update their own presence
+      allow create, update: if isValidPresence(request.resource.data);
+      
+      // Presence can be cleaned up
+      allow delete: if true;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

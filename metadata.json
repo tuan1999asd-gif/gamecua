@@ -1,0 +1,5 @@
+{
+  "name": "Flappy AI",
+  "description": "A polished Flappy Bird game with a real-time leaderboard and smooth animations.",
+  "requestFramePermissions": []
+}

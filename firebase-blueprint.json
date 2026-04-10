@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "A single score entry for the leaderboard",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The player's name"
+        },
+        "score": {
+          "type": "number",
+          "description": "The score achieved"
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "When the score was recorded"
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The difficulty level"
+        }
+      },
+      "required": ["name", "score", "timestamp"]
+    },
+    "PlayerPresence": {
+      "title": "Player Presence",
+      "description": "Real-time bird position for multiplayer",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "y": { "type": "number" },
+        "timestamp": { "type": "number" },
+        "difficulty": { "type": "string" }
+      },
+      "required": ["name", "y", "timestamp", "difficulty"]
+    }
+  },
+  "firestore": {
+    "leaderboard": {
+      "schema": "LeaderboardEntry",
+      "description": "Collection of global high scores"
+    },
+    "presence": {
+      "schema": "PlayerPresence",
+      "description": "Real-time positions of active players"
+    }
+  }
+}
